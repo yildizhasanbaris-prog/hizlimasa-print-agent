@@ -1,0 +1,4 @@
+node_modules/
+.env
+out/*.log
+.print-agent.lock

@@ -1,0 +1,16 @@
+{
+  "name": "hizlimasa-print-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "check-printer": "node scripts/check-printer.mjs",
+    "list-printers": "node scripts/list-printers.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "ws": "^8.18.0"
+  }
+}

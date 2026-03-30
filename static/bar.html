@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bar — KDS</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        background: #1a1033;
+        color: #ede9fe;
+        margin: 0;
+        padding: 1rem;
+      }
+      h1 {
+        font-size: 1.35rem;
+        color: #c4b5fd;
+      }
+      .hint {
+        font-size: 0.8rem;
+        color: #a78bfa;
+        margin-bottom: 1rem;
+      }
+      .card {
+        border: 2px solid #8b5cf6;
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        background: #2e1065;
+      }
+      pre {
+        margin: 0.5rem 0 0;
+        white-space: pre-wrap;
+        font-size: 0.95rem;
+      }
+      #status {
+        font-size: 0.85rem;
+        color: #c4b5fd;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>BAR ekrani</h1>
+    <p class="hint">Zil icin sayfaya bir kez tiklayin (tarayici ses politikasi).</p>
+    <p id="status">Baglaniyor...</p>
+    <div id="orders"></div>
+    <script>
+      var STATION = "bar";
+      var audioCtx = null;
+      function getAudioCtx() {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new Ctx();
+        return audioCtx;
+      }
+      function withAudioReady(fn) {
+        var ctx = getAudioCtx();
+        var p = ctx.state === "suspended" ? ctx.resume() : Promise.resolve();
+        p.then(function () {
+          fn(ctx);
+        }).catch(function () {});
+      }
+      function playBell() {
+        withAudioReady(function (ctx) {
+          try {
+            var o = ctx.createOscillator();
+            var g = ctx.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(880, ctx.currentTime);
+            o.frequency.setValueAtTime(660, ctx.currentTime + 0.12);
+            o.connect(g);
+            g.connect(ctx.destination);
+            g.gain.setValueAtTime(0, ctx.currentTime);
+            g.gain.linearRampToValueAtTime(0.22, ctx.currentTime + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+            o.start(ctx.currentTime);
+            o.stop(ctx.currentTime + 0.58);
+          } catch (e) {}
+        });
+      }
+      document.body.addEventListener(
+        "click",
+        function once() {
+          withAudioReady(function () {});
+          document.body.removeEventListener("click", once);
+        },
+        { once: true },
+      );
+      var port = location.port || "8765";
+      var ws = new WebSocket("ws://" + location.hostname + ":" + port);
+      var status = document.getElementById("status");
+      var ordersEl = document.getElementById("orders");
+      ws.onopen = function () {
+        status.textContent = "Bagli — sadece BAR fisleri";
+      };
+      ws.onclose = function () {
+        status.textContent = "Koptu";
+      };
+      ws.onerror = function () {
+        status.textContent = "Hata";
+      };
+      ws.onmessage = function (ev) {
+        var data = JSON.parse(ev.data);
+        if (data.type !== "station_ticket") return;
+        if (String(data.station || "").toLowerCase() !== STATION) return;
+        playBell();
+        var o = data.order;
+        var lines = (o.items || []).map(function (i) {
+          var cat = i.productCategory ? " [" + i.productCategory + "]" : "";
+          return i.quantity + "x " + i.productName + cat;
+        });
+        var div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML =
+          "<strong>" +
+          (data.ticketLabel || "BAR") +
+          "</strong> — " +
+          (o.tableLabel || "") +
+          " — " +
+          new Date(o.createdAt).toLocaleString("tr-TR") +
+          "<pre>" +
+          lines.join("\n") +
+          "</pre>";
+        ordersEl.prepend(div);
+      };
+    </script>
+  </body>
+</html>

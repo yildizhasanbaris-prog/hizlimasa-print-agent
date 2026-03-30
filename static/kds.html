@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lab KDS</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        background: #0f172a;
+        color: #e2e8f0;
+        margin: 0;
+        padding: 1rem;
+      }
+      .card {
+        border: 2px solid #fbbf24;
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        background: #1e293b;
+      }
+      h1 {
+        font-size: 1.25rem;
+      }
+      pre {
+        margin: 0.5rem 0 0;
+        white-space: pre-wrap;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Lab KDS (WebSocket)</h1>
+    <p id="status">Baglaniyor...</p>
+    <div id="orders"></div>
+    <script>
+      const port = location.port || "8765";
+      const ws = new WebSocket("ws://" + location.hostname + ":" + port);
+      const status = document.getElementById("status");
+      const ordersEl = document.getElementById("orders");
+      ws.onopen = function () {
+        status.textContent = "Bagli";
+      };
+      ws.onclose = function () {
+        status.textContent = "Koptu";
+      };
+      ws.onerror = function () {
+        status.textContent = "Hata";
+      };
+      ws.onmessage = function (ev) {
+        var data = JSON.parse(ev.data);
+        if (data.type !== "new_order") return;
+        var o = data.order;
+        var div = document.createElement("div");
+        div.className = "card";
+        var lines = (o.items || []).map(function (i) {
+          return i.quantity + "x " + i.productName;
+        });
+        div.innerHTML =
+          "<strong>" +
+          (o.tableLabel || "") +
+          "</strong> — " +
+          new Date(o.createdAt).toLocaleString("tr-TR") +
+          "<pre>" +
+          lines.join("\n") +
+          "</pre>";
+        ordersEl.prepend(div);
+      };
+    </script>
+  </body>
+</html>

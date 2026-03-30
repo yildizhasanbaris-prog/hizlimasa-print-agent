@@ -1,0 +1,25 @@
+{
+  "default": { "type": "console" },
+  "rules": [
+    {
+      "comment": "Kategori ile bolme (API productCategory gerekir) — bar: Kahve + Icecek",
+      "match": { "productCategoryIn": ["Kahve", "Icecek"] },
+      "target": { "type": "win_printer", "station": "bar", "ticketLabel": "BAR" }
+    },
+    {
+      "comment": "Ürün adında Kahve geçen satırlar → mutfak yazıcısı (örnek IP)",
+      "match": { "productNameContains": "Kahve" },
+      "target": { "type": "tcp", "host": "192.168.1.50", "port": 9100 }
+    },
+    {
+      "comment": "Çay / içecek → bar (örnek: dosyaya)",
+      "match": { "productNameContains": "Çay" },
+      "target": { "type": "file", "path": "./out/bar.log" }
+    },
+    {
+      "comment": "Windows sürücü kuyruğu (Out-Printer) — printerName Ayarlar > Yazıcılar ile aynı olmalı",
+      "match": { "productNameContains": "Tatli" },
+      "target": { "type": "win_printer", "printerName": "L3250 Series(Ağ)" }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "comment": "Bar: tam kategori adi + icinde icecek/kahve gecenler + icecek kelimeli urun adlari (kategori bos olsa bile). Geri kalan mutfak.",
+  "default": {
+    "type": "win_printer",
+    "station": "mutfak",
+    "ticketLabel": "MUTFAG"
+  },
+  "rules": [
+    {
+      "match": {
+        "productCategoryIn": ["Kahve", "Icecek", "İçecek", "ICECEK", "İCECEK"],
+        "productCategoryIncludesAny": [
+          "icecek",
+          "kahve",
+          "içecek",
+          "coffee",
+          "beverage",
+          "beverages",
+          "drink",
+          "drinks",
+          "tea",
+          "soft"
+        ],
+        "productNameWordsAny": [
+          "cay",
+          "latte",
+          "espresso",
+          "americano",
+          "cappuccino",
+          "mocha",
+          "macchiato",
+          "filtre",
+          "limonata",
+          "smoothie",
+          "frappe",
+          "ayran",
+          "soda",
+          "kola",
+          "kokteyl",
+          "cocktail",
+          "mojito",
+          "sarap",
+          "bier",
+          "bira",
+          "rakı",
+          "raki",
+          "su",
+          "tea"
+        ]
+      },
+      "target": {
+        "type": "win_printer",
+        "station": "bar",
+        "ticketLabel": "BAR"
+      }
+    }
+  ]
+}
